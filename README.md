@@ -491,3 +491,29 @@ This README intentionally does not display CI, security, release or license badg
 **Course:** MESIFI472326 - Python, Git, Linux  
 **School:** ESILV - A4  
 **Use case:** MarketPulse - Multi-Source Financial Market Data Dashboard
+
+---
+
+## Final Release & Execution (TD12)
+
+### 1. Installation
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+### 2. Lancement (CLI & Dashboard Dash)
+```bash
+python src/main.py
+python src/dashboard.py
+```
+
+### 3. Modes Bloomberg (`APPROVED_SAMPLE` vs `LIVE`)
+- **`APPROVED_SAMPLE` (mode reproductible par défaut) :** lit `data/sample/bloomberg_reference_sample.json` sans nécessiter de Terminal Bloomberg.
+- **`LIVE` (environnement autorisé uniquement) :** hook dans `src/providers/bloomberg_provider.py` (`NotImplementedError` tant qu aucune session API Bloomberg autorisée n est active). Aucune donnée LIVE n est simulée.
+
+### 4. Tests et validations
+- `python td10_validation.py` : normalisation Bloomberg et validation des séries
+- `python td11_snapshot_validation.py` : contrat du snapshot partagé
+- `python td12_release_validation.py` : cohérence CLI / Dash (`isclose`, dates alignées, Base 100)
