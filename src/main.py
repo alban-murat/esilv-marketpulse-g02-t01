@@ -32,26 +32,32 @@ INTERVAL_LABEL = "Daily"
 MIN_COMMON_OBSERVATIONS = 2
 
 
-def load_instruments():
+def load_instruments() -> dict:
+    """Read the tracked instrument and benchmark metadata."""
     with open(DATA_DIR / "instruments.json", encoding="utf-8") as file:
         return json.load(file)
 
 
-def load_prices():
+def load_prices() -> list[dict]:
+    """Read every row of the sample price CSV."""
     with open(DATA_DIR / "prices.csv", encoding="utf-8") as file:
         return list(csv.DictReader(file))
 
 
-def filter_prices(prices, ticker):
+def filter_prices(prices: list[dict], ticker: str) -> list[dict]:
+    """Keep only the rows of one ticker."""
     return [row for row in prices if row["ticker"] == ticker]
 
 
-def display_market_metadata(asset):
+def display_market_metadata(asset: dict) -> None:
+    """Print the market and currency of one asset."""
     print(f"Market: {asset['market']}")
     print(f"Currency: {asset['currency']}")
 
 
-def fetch_series(provider, instrument, benchmark):
+def fetch_series(
+    provider: str, instrument: dict, benchmark: dict
+) -> tuple[list[dict], list[dict], str]:
     """Acquire both series with the same provider, period and interval."""
     if provider == "yahoo":
         from src.providers.yahoo_provider import fetch_yahoo_prices
@@ -84,7 +90,13 @@ def fetch_series(provider, instrument, benchmark):
     raise ValueError(f"Unsupported provider: {provider}")
 
 
-def create_snapshot(instrument, benchmark, instrument_prices, benchmark_prices, provider_label):
+def create_snapshot(
+    instrument: dict,
+    benchmark: dict,
+    instrument_prices: list[dict],
+    benchmark_prices: list[dict],
+    provider_label: str,
+) -> dict:
     """Align both series and compute every indicator once.
 
     Raises ValueError when fewer than two common dates are available,
@@ -125,7 +137,7 @@ def create_snapshot(instrument, benchmark, instrument_prices, benchmark_prices, 
     }
 
 
-def build_market_snapshot(provider=PROVIDER):
+def build_market_snapshot(provider: str = PROVIDER) -> dict:
     """Load metadata, acquire both series and return the shared snapshot dictionary."""
     instruments = load_instruments()
     instrument = instruments["instrument"]
@@ -140,7 +152,7 @@ def build_market_snapshot(provider=PROVIDER):
     )
 
 
-def print_market_snapshot(snapshot):
+def print_market_snapshot(snapshot: dict) -> None:
     """Display the snapshot in the terminal without any financial calculation."""
     instrument = snapshot["instrument"]
     benchmark = snapshot["benchmark"]
@@ -185,7 +197,8 @@ def print_market_snapshot(snapshot):
     )
 
 
-def main():
+def main() -> None:
+    """Build the snapshot and print it in the terminal."""
     snapshot = build_market_snapshot()
     print_market_snapshot(snapshot)
 
